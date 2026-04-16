@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<style>
+    .book-card {
+        border-radius: 15px;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease;
+    }
+
+    .book-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .image-container {
+        height: 200px;
+        padding: 12px;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .image-container img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+
+    .card-body {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .card-body h5 {
+        font-weight: 600;
+    }
+
+    .btn-sm {
+        margin-right: 5px;
+    }
+</style>
+
+<h2 class="mb-4">Available Books</h2>
+
+{% if books %}
+
+<div class="row">
+    {% for book in books %}
+    <div class="col-md-4 col-sm-6 mb-4 d-flex">
+        <div class="card book-card shadow w-100">
+
+        <!-- Image -->
+        <div class="image-container">
+            {% if book.image %}
+                <img src="{{ book.image.url }}" alt="Book Image">
+            {% else %}
+                <img src="https://via.placeholder.com/300x200?text=No+Image" alt="No Image">
+            {% endif %}
+        </div>
+
+        <!-- Content -->
+        <div class="card-body">
+
+            <!-- Top -->
+            <div>
+                <h5>{{ book.title }}</h5>
+                <p><strong>Author:</strong> {{ book.author }}</p>
+
+                {% if book.description %}
+                    <p>{{ book.description|truncatewords:15 }}</p>
+                {% else %}
+                    <p class="text-muted">No description available</p>
+                {% endif %}
+            </div>
+
+            <!-- Bottom -->
+            <div>
+
+                <!-- Borrow / Return Logic -->
+                {% if book.id in user_borrowed_books %}
+                    <a href="{% url 'return_book' book.id %}" class="btn btn-success w-100 mb-2">
+                        Return Book
+                    </a>
+
+                {% elif not book.is_available %}
+                    <button class="btn btn-secondary w-100" disabled>
+                        Unavailable
+                    </button>
+
+                {% else %}
+                    <!-- ✅ Borrow Button triggers modal -->
+                    <button class="btn btn-warning w-100 mb-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirmModal{{ book.id }}">
+                        Borrow
+                    </button>
+                {% endif %}
+
+                <!-- Price + Rent -->
+                <p class="text-success mb-1">
+                    <strong>Price:</strong> ₹{{ book.price }}
+                </p>
+
+                <p class="text-primary mb-1">
+                    <strong>Rent:</strong> ₹{{ book.rent_per_day }}/day (Max 7 days)
+                </p>
+
+                <p class="text-danger">
+                    <strong>Fine:</strong> ₹20/day after 7 days
+                </p>
+
+                <hr>
+
+                <a href="{% url 'update_book' book.id %}" class="btn btn-info btn-sm">Edit</a>
+                <a href="{% url 'delete_book' book.id %}" class="btn btn-danger btn-sm">Delete</a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ✅ Modal for each book -->
+<div class="modal fade" id="confirmModal{{ book.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Borrow</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        Are you sure you want to borrow 
+        <strong>{{ book.title }}</strong>?
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a href="{% url 'borrow_book' book.id %}" class="btn btn-warning">
+            Yes, Borrow
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endfor %}
+```
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info text-center">
+    📚 No books available right now. Add your first book below!
+</div>
+
+{% endif %}
+
+{% endblock %}

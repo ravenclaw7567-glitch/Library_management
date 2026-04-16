@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">My Borrowed Books</h2>
+
+{% if books_data %}
+
+<table class="table table-bordered shadow">
+    <thead class="table-dark">
+        <tr>
+            <th>Book</th>
+            <th>Days Used</th>
+            <th>Rent (₹10/day, max 7 days)</th>
+            <th>Fine (₹20/day after 7 days)</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in books_data %}
+        <tr>
+            <td>{{ item.book.title }}</td>
+            <td>{{ item.days }}</td>
+            <td>₹{{ item.rent }}</td>
+            <td>₹{{ item.fine }}</td>
+            <td><strong>₹{{ item.total }}</strong></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info text-center">
+    You have not borrowed any books yet.
+</div>
+{% endif %}
+
+{% endblock %}
